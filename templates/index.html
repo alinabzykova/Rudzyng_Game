@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подбери перевод</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="/static/images/mountains.svg">
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <img src="/static/images/mountains.svg" width="54">
+            Осетинский язык
+        </div>
+
+        <div class="player">
+            <img src="/static/images/profile.svg" width="32">
+
+            {% if player %}
+            <b>{{ player.name }}</b>
+            <span>Баллы на портале: {{ player.points }}</span>
+            {% else %}
+            Гость
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        <h1>Подбери перевод</h1>
+
+        {% if finish %}
+
+        <section class="card finish">
+
+            <h2>Игра окончена!</h2>
+
+            <div class="total">
+                <img src="/static/images/star.svg" width="50">
+                {{ score }} из 10
+            </div>
+
+            <p>Правильных ответов</p>
+
+            {% if session_id and player == {} %}
+
+            <p>Хочешь получить баллы на портале?</p>
+
+            <a class="blue" href="/login">Войти в аккаунт</a>
+
+            <a href="https://рудзынг.рф/Account/Register" target="_blank">
+                Зарегистрироваться на портале
+            </a>
+
+            {% endif %}
+
+            <a class="yellow" href="/">Играть заново</a>
+
+        </section>
+
+        {% else %}
+
+        <section class="card">
+
+            <div class="status">
+                <p>Вопрос {{ number }} из 10</p>
+
+                {% if result == "Правильно!" %}
+                <p class="success">{{ result }}</p>
+                {% elif result %}
+                <p class="error">{{ result }}</p>
+                {% endif %}
+
+                <p class="score">
+                    <img src="/static/images/star.svg" width="26">
+                    Очки: {{ score }}
+                </p>
+            </div>
+
+            <div class="progress">
+                {% for i in range(1, 11) %}
+                {% if i <= number %} <span class="active"></span>
+                    {% else %}
+                    <span></span>
+                    {% endif %}
+                    {% endfor %}
+            </div>
+
+            <p class="prompt">Что означает слово?</p>
+
+            <h2 class="word">{{ question.word }}</h2>
+
+            <form method="POST" class="answers">
+                <input type="hidden" name="number" value="{{ number }}">
+
+                {% for answer in question.answers %}
+                <button type="submit" class="blue" name="answer" value="{{ answer }}">
+                    {{ answer }}
+                </button>
+                {% endfor %}
+
+            </form>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="hint">
+
+                <button type="submit" class="yellow" {% if hints>= 3 or hint_text %}disabled{% endif %}>
+
+                    <img src="/static/images/bulb.svg" width="25">
+
+                    {% if hint_text %}
+                    {{ hint_text }}
+                    {% else %}
+                    Подсказка
+                    <span class="left">{{ 3 - hints }} / 3</span>
+                    {% endif %}
+
+                </button>
+            </form>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+
+</html>
